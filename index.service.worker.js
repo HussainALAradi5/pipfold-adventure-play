@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1796904009|8357728';
+const CACHE_VERSION = '1796937221|12771288';
 /** @type {string} */
 const CACHE_PREFIX = 'Pipfold Adventur-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
