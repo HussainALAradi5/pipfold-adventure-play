@@ -1,10 +1,62 @@
+const PIECES = ["piece-chapter-1-9a6076b6a5dd.pck", "piece-chapter-2-f8fbebc1cb7b.pck", "piece-chapter-3-ed0bbdbbb0c3.pck", "piece-chapter-4-eb279f330d16.pck", "piece-secret-1-a1e2a822a4bd.pck", "piece-secret-2-61ff19b045a3.pck", "piece-village-ca75faa356e6.pck"];
+// Keeps the game's pieces (cut_web.py) in the browser. This text is put before Godot's own service
+// worker, with the list PIECES of this build above it. A piece's name says what is in it, so one
+// that did not change is found again after an update. Pieces of older builds go when this one
+// takes over.
+// Design: documentation phases/phase-11-web-release/README.md (row 1)
+const PIECES_CACHE = 'Pipfold pieces';
+const START_FILES = ['index.wasm', 'index.pck'];
+
+self.addEventListener('activate', (event) => {
+	// On a first visit the page is already open: from now on its pieces pass through here too.
+	event.waitUntil(dropOldPieces().then(() => self.clients.claim()));
+});
+
+async function dropOldPieces() {
+	const cache = await caches.open(PIECES_CACHE);
+	const kept = await cache.keys();
+	await Promise.all(kept.filter((one) => !PIECES.includes(one.url.split('/').pop())).map((one) => cache.delete(one)));
+}
+
+/** A first visit fetched the game before this worker was there: take it from the browser's own
+ * store, never from the network again. */
+async function keepStart() {
+	const cache = await caches.open(CACHE_NAME);
+	for (const name of START_FILES) {
+		if (await cache.match(name)) continue;
+		try {
+			const response = await fetch(name, { cache: 'only-if-cached', mode: 'same-origin' });
+			if (response.ok) await cache.put(name, response);
+		} catch (e) {
+			// Not there any more: the next visit fetches it.
+		}
+	}
+}
+
+async function bringPiece(request) {
+	const cache = await caches.open(PIECES_CACHE);
+	const kept = await cache.match(request);
+	if (kept) return kept;
+	const response = await fetch(request);
+	if (response.status === 200) await cache.put(request, response.clone()).catch(() => {});
+	return response;
+}
+
+self.addEventListener('fetch', (event) => {
+	const name = new URL(event.request.url).pathname.split('/').pop();
+	if (!/^piece-[\w-]+\.pck$/.test(name)) return;
+	event.stopImmediatePropagation();
+	event.respondWith(bringPiece(event.request));
+	event.waitUntil(keepStart());
+});
+
 // This service worker is required to expose an exported Godot project as a
 // Progressive Web App. It provides an offline fallback page telling the user
 // that they need an Internet connection to run the project if desired.
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1798759370|25510542';
+const CACHE_VERSION = '1798779779|89603625';
 /** @type {string} */
 const CACHE_PREFIX = 'Pipfold Adventur-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
