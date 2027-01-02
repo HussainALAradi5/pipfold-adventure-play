@@ -1,4 +1,4 @@
-const PIECES = ["piece-chapter-1-9a6076b6a5dd.pck", "piece-chapter-2-da3066c22bbd.pck", "piece-chapter-3-ed0bbdbbb0c3.pck", "piece-chapter-4-810bdf01be13.pck", "piece-chapter-5-0c749b0994f0.pck", "piece-secret-1-b5198ba121e1.pck", "piece-secret-2-61ff19b045a3.pck", "piece-stickers-ed18a57bf38c.pck", "piece-village-5ddcfda63d81.pck"];
+const PIECES = ["piece-chapter-1-9a6076b6a5dd.pck", "piece-chapter-2-ddf5ba0ff3f5.pck", "piece-chapter-3-ed0bbdbbb0c3.pck", "piece-chapter-4-810bdf01be13.pck", "piece-chapter-5-0fc16a386fcd.pck", "piece-secret-1-b5198ba121e1.pck", "piece-secret-2-61ff19b045a3.pck", "piece-stickers-f53e5f19c022.pck", "piece-village-5ddcfda63d81.pck"];
 // Keeps the game's pieces (cut_web.py) in the browser. This text is put before Godot's own service
 // worker, with the list PIECES of this build above it. A piece's name says what is in it, so one
 // that did not change is found again after an update. Pieces of older builds go when this one
@@ -56,7 +56,7 @@ self.addEventListener('fetch', (event) => {
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1798854666|23313208';
+const CACHE_VERSION = '1798872740|52938436';
 /** @type {string} */
 const CACHE_PREFIX = 'Pipfold Adventur-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
